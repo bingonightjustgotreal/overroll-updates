@@ -4361,12 +4361,37 @@ SoundFX.prototype.startMusic = function() { this._startMusicMode('normal'); };
          ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '13px ' + FONT;
          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
          ctx.fillText(desc, W/2, SET_DIFF_BTN_Y + SET_DIFF_BTN_H + 26);
+         ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = 'bold 14px ' + FONT;
+         ctx.fillText('AUDIO', W/2, SET_BOX_Y + 260);
+         this.drawAudioSlider(ctx, 'MUSIC', SET_MUSIC_TRACK_Y, this.sound.musicVolume);
+         this.drawAudioSlider(ctx, 'SFX', SET_SFX_TRACK_Y, this.sound.sfxVolume);
          drawButton(ctx, SET_CLOSE_X, SET_CLOSE_Y, SET_CLOSE_W, SET_CLOSE_H, 'CLOSE', 'accent');
          ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.font = '13px ' + FONT;
-         ctx.fillText('Press S or ESC to close', W/2, SET_BOX_Y + SET_BOX_H - 18);
+         ctx.fillText('Press S or ESC to close', W/2, SET_BOX_Y + SET_BOX_H - 10);
          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
      };
  
+     Game.prototype.drawAudioSlider = function(ctx, label, y, value) {
+         var pct = Math.max(0, Math.min(100, value));
+         var knobX = SET_AUDIO_TRACK_X + SET_AUDIO_TRACK_W * pct / 100;
+         ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+         ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = 'bold 13px ' + FONT;
+         ctx.fillText(label, SET_BOX_X + 32, y);
+         ctx.fillStyle = 'rgba(255,255,255,0.12)';
+         fillRoundRect(ctx, SET_AUDIO_TRACK_X, y - 6, SET_AUDIO_TRACK_W, 12, 6);
+         if (pct > 0) {
+             ctx.save(); ctx.shadowColor = 'rgba(255,217,102,0.45)'; ctx.shadowBlur = 8;
+             ctx.fillStyle = '#FFD966';
+             fillRoundRect(ctx, SET_AUDIO_TRACK_X, y - 6, Math.max(6, SET_AUDIO_TRACK_W * pct / 100), 12, 6);
+             ctx.restore();
+         }
+         ctx.beginPath(); ctx.arc(knobX, y, 9, 0, Math.PI * 2);
+         ctx.fillStyle = '#FFF2BF'; ctx.fill();
+         ctx.strokeStyle = '#FFD966'; ctx.lineWidth = 2; ctx.stroke();
+         ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = '12px ' + FONT;
+         ctx.fillText(pct + '%', SET_BOX_X + SET_BOX_W - 28, y);
+     };
+
      Game.prototype.drawShop = function(ctx) {
          var openT = easeOutCubic(clamp01(this.shopOpenProgress));
          ctx.save(); ctx.globalAlpha = openT;
